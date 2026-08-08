@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../ProductView/ProductView.css';
 import useHeader from '../../../hooks/useHeader';
@@ -24,6 +24,17 @@ function NewProduct() {
     message: "",
   });
   const [loading, setLoading] = useState(false);
+
+  const [categorias, setCategorias] = useState([]);
+
+  useEffect(() => {
+    const getCategorias = async () => {
+      const resp = await fetch('http://localhost:3000/api/categorias/');
+      const data = await resp.json();
+      setCategorias(data.data);
+    };
+    getCategorias();
+  }, []);
 
   useHeader({ titulo: 'Nuevo producto', mostrarBuscador: false, backLink: '/products' });
 
@@ -96,7 +107,12 @@ function NewProduct() {
 
         <label>
           Categoría
-          <input type="text" name="categoria" value={form.categoria} onChange={handleChange} required />
+          <select name="categoria" value={form.categoria} onChange={handleChange} required>
+            <option value="">Selecciona una categoría</option>
+            {categorias.map(cat => (
+              <option key={cat.id} value={cat.nombre}>{cat.nombre}</option>
+            ))}
+          </select>
         </label>
 
         <label>

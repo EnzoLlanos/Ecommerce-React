@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import '../ProductView/ProductView.css'
 import { useParams, Link, useNavigate } from 'react-router-dom';
 
@@ -12,6 +12,17 @@ export function EditProduct({product,id,setEdit,setAlert}){
     categoria: product.categoria,
     img: product.img
   })
+
+  const [categorias, setCategorias] = useState([]);
+
+  useEffect(() => {
+    const getCategorias = async () => {
+      const resp = await fetch('http://localhost:3000/api/categorias/');
+      const data = await resp.json();
+      setCategorias(data.data);
+    };
+    getCategorias();
+  }, []);
 
 
   const editProduct = async() => {
@@ -107,7 +118,11 @@ export function EditProduct({product,id,setEdit,setAlert}){
 
         <label>
           Categoria
-          <input type="text" value={form.categoria} name="categoria" onChange={changes}/>
+          <select value={form.categoria} name="categoria" onChange={changes}>
+            {categorias.map(cat => (
+              <option key={cat.id} value={cat.nombre}>{cat.nombre}</option>
+            ))}
+          </select>
         </label>
         <button className="button button--primary" type='submit'>Guardar</button>
 
